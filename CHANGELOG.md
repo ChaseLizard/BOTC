@@ -1,5 +1,11 @@
 # Release Notes
 
+### Unreleased
+- Storytellers can send private info cards to a single seated player (Session > Send Info Card)
+- First card type: Demon info, which shows Minion player names (without characters) and the 3 bluffs, with warnings for games under 7 players
+
+---
+
 ### Version 2.16.2
 - fixed custom script format to support new script tool JSON
 - updated packages to be compatible with Node >= 18 again

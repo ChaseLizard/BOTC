@@ -27,7 +27,8 @@ const state = () => ({
   voteHistory: [],
   markedPlayer: -1,
   isVoteHistoryAllowed: true,
-  isRolesDistributed: false
+  isRolesDistributed: false,
+  infoCards: [] // info cards received from the Storyteller (player only)
 });
 
 const getters = {};
@@ -53,6 +54,8 @@ const mutations = {
   claimSeat: set("claimedSeat"),
   distributeRoles: set("isRolesDistributed"),
   setSessionId(state, sessionId) {
+    // info cards belong to a single session
+    state.infoCards = [];
     state.sessionId = sessionId
       .toLocaleLowerCase()
       .replace(/[^0-9a-z]/g, "")
@@ -90,6 +93,29 @@ const mutations = {
         .filter((player, index) => state.votes[index])
         .map(({ name }) => name)
     });
+  },
+  /**
+   * Send an info card to a single player. ST only.
+   * The socket layer picks this up and sends it as a direct message.
+   * @param state
+   * @param playerId player ID of the recipient
+   * @param card card payload
+   */
+  // eslint-disable-next-line no-unused-vars
+  sendInfoCard(state, { playerId, card }) {},
+  /**
+   * Store an info card received from the Storyteller. Player only.
+   * @param state
+   * @param card
+   */
+  addInfoCard(state, card) {
+    state.infoCards = [
+      ...state.infoCards,
+      { ...card, receivedAt: new Date() }
+    ];
+  },
+  clearInfoCards(state) {
+    state.infoCards = [];
   },
   clearVoteHistory(state) {
     state.voteHistory = [];
