@@ -205,6 +205,9 @@ class LiveSession {
       case "pronouns":
         this._updatePlayerPronouns(params);
         break;
+      case "infoCard":
+        this._handleInfoCard(params);
+        break;
     }
   }
 
@@ -669,6 +672,30 @@ class LiveSession {
   }
 
   /**
+   * Send an info card to a single seated player. ST only
+   * Uses a direct message, so the server only forwards it to that player.
+   * @param playerId player ID of the recipient
+   * @param card card payload
+   */
+  sendInfoCard({ playerId, card }) {
+    if (this._isSpectator || !playerId || playerId === "host") return;
+    this._send("direct", { [playerId]: ["infoCard", card] });
+  }
+
+  /**
+   * Receive an info card from the Storyteller. Player only
+   * @param card
+   * @private
+   */
+  _handleInfoCard(card) {
+    if (!this._isSpectator || !card || typeof card.type !== "string") return;
+    this._store.commit("session/addInfoCard", card);
+    if (!this._store.state.modals.infoCardView) {
+      this._store.commit("toggleModal", "infoCardView");
+    }
+  }
+
+  /**
    * A player nomination. ST only
    * This also syncs the voting speed to the players.
    * Payload can be an object with {nomination} property or just the nomination itself, or undefined.
@@ -858,6 +885,9 @@ export default store => {
         if (payload) {
           session.distributeRoles();
         }
+        break;
+      case "session/sendInfoCard":
+        session.sendInfoCard(payload);
         break;
       case "session/nomination":
       case "session/setNomination":

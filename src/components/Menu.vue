@@ -139,6 +139,20 @@
               <em><font-awesome-icon icon="theater-masks"/></em>
             </li>
             <li
+              v-if="!session.isSpectator && players.length"
+              @click="toggleModal('infoCard')"
+            >
+              Send Info Card
+              <em><font-awesome-icon icon="address-card"/></em>
+            </li>
+            <li
+              v-if="session.isSpectator && session.infoCards.length"
+              @click="toggleModal('infoCardView')"
+            >
+              My Info Cards
+              <em>{{ session.infoCards.length }}</em>
+            </li>
+            <li
               v-if="session.voteHistory.length || !session.isSpectator"
               @click="toggleModal('voteHistory')"
             >
